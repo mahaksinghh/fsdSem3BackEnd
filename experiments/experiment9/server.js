@@ -1,0 +1,10 @@
+const express = require('express');
+const mongoose = require('mongoose');
+const app = express(); app.use(express.json());
+mongoose.connect(process.env.MONGO_URL || 'mongodb://127.0.0.1:27017/studentDB');
+const Student = mongoose.model('Student', new mongoose.Schema({ name: String, age: Number, course: String }));
+app.post('/students', async (req,res)=>res.status(201).json(await Student.create(req.body)));
+app.get('/students', async (req,res)=>res.json(await Student.find()));
+app.put('/students/:id', async (req,res)=>res.json(await Student.findByIdAndUpdate(req.params.id, req.body, {new:true})));
+app.delete('/students/:id', async (req,res)=>{ await Student.findByIdAndDelete(req.params.id); res.send('Student deleted'); });
+app.listen(3009,()=>console.log('Student API: http://localhost:3009'));
